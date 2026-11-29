@@ -95,6 +95,35 @@ describe('BookDetail page', () => {
     expect(amazonLinks[0]).toHaveAttribute('href', 'https://example.com/affiliate-2');
   });
 
+  it('loads the book without author or quantity controls and shows related books', async () => {
+    renderBookRoute('/book/book-1');
+
+    expect(await screen.findByRole('heading', { name: /book one/i })).toBeInTheDocument();
+    expect(screen.queryByText(/author one/i)).not.toBeInTheDocument();
+
+    const firstCover = screen.getByRole('img', { name: /book one cover 1/i });
+    expect(firstCover).toHaveAttribute('src', '/covers/cover-1.jpg');
+
+    fireEvent.click(screen.getByRole('button', { name: /next image/i }));
+    expect(screen.getByRole('img', { name: /book one cover 2/i })).toHaveAttribute('src', '/covers/cover-1-back.jpg');
+
+    expect(screen.queryByRole('spinbutton', { name: /quantity/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^quantity$/i)).not.toBeInTheDocument();
+
+    const buyNowLink = screen.getByRole('link', { name: /buy now/i });
+    expect(buyNowLink).toHaveAttribute('href', 'https://example.com/affiliate-1');
+    expect(buyNowLink).toHaveAttribute('target', '_blank');
+    expect(buyNowLink).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(buyNowLink).toHaveAttribute('rel', expect.stringContaining('sponsored'));
+
+    expect(await screen.findByRole('heading', { name: /more books you may like/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /view book two/i })).toHaveAttribute('href', '/book/book-2');
+
+    const amazonLinks = screen.getAllByRole('link', { name: /buy on amazon/i });
+    expect(amazonLinks).toHaveLength(2);
+    expect(amazonLinks[0]).toHaveAttribute('href', 'https://example.com/affiliate-2');
+  });
+
   it.each(['book-1', 'book-2', 'book-3'])('renders %s in light and dark mode', async (bookId) => {
     global.fetch = vi.fn((url) => {
       if (url.includes(`/books/${bookId}/related`)) {

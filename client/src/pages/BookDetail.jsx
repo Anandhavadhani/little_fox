@@ -51,9 +51,7 @@ function BookDetail() {
   const { id } = useParams();
   const [book, setBook] = useState(null);
   const [relatedBooks, setRelatedBooks] = useState([]);
-  const [quantity, setQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [expandedDescription, setExpandedDescription] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState('');
@@ -163,9 +161,6 @@ function BookDetail() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [book, galleryImages.length]);
 
-  const decrementQuantity = () => setQuantity((current) => Math.max(1, current - 1));
-  const incrementQuantity = () => setQuantity((current) => current + 1);
-
   const nextImage = () => setCurrentImageIndex((current) => (galleryImages.length ? (current + 1) % galleryImages.length : 0));
   const previousImage = () => setCurrentImageIndex((current) => (galleryImages.length ? (current - 1 + galleryImages.length) % galleryImages.length : 0));
 
@@ -180,7 +175,6 @@ function BookDetail() {
   ];
 
   const { paragraphs, checklist } = book ? parseDescription(book.fullDescription ?? '') : { paragraphs: [], checklist: [] };
-  const hasToggle = paragraphs.length + checklist.length > 6;
   const visibleRelatedBooks = (relatedBooks || []).filter((relatedBook) => relatedBook?.id !== book?.id);
 
   const handleTouchStart = (event) => {
@@ -258,7 +252,7 @@ function BookDetail() {
     <>
       <Seo
         title={`${book.title} | Little Fox`}
-        description={book.fullDescription || `${book.title} by ${book.author}`}
+        description={book.fullDescription || book.title}
         image={book.coverImage || '/logo/little-fox-logo.jpeg'}
         path={`/book/${id}`}
       />
@@ -333,11 +327,6 @@ function BookDetail() {
               <p className="detail-original-title">{book?.title ?? title}</p>
             </div>
 
-            <div className="detail-author-row">
-              <div className="detail-author-avatar" aria-hidden="true">{(book?.author ?? 'Little Fox').split(' ').filter(Boolean).slice(0, 2).map((part) => part.charAt(0)).join('').slice(0, 2) || 'LF'}</div>
-              <p className="detail-author-name">by {book?.author ?? 'Little Fox'}</p>
-            </div>
-
             <div className="detail-price-block">
               <div className="detail-price">${Number(book?.price ?? 0).toFixed(2)}</div>
               <p className="detail-price-note">Free shipping / Available on Amazon</p>
@@ -350,27 +339,6 @@ function BookDetail() {
                   <span>{badge.label}</span>
                 </div>
               ))}
-            </div>
-
-            <div className="detail-quantity-row">
-              <span className="detail-quantity-label">Quantity</span>
-              <div className="detail-quantity-stepper" aria-label="Adjust quantity">
-                <button type="button" onClick={decrementQuantity} aria-label="Decrease quantity" className="detail-quantity-button">
-                  −
-                </button>
-                <input
-                  aria-label="Quantity"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={quantity}
-                  readOnly
-                  className="detail-quantity-input"
-                />
-                <button type="button" onClick={incrementQuantity} aria-label="Increase quantity" className="detail-quantity-button">
-                  +
-                </button>
-              </div>
             </div>
 
             <div className="detail-cta-row">
@@ -394,7 +362,7 @@ function BookDetail() {
 
             <div className="detail-description-card">
               <h2 className="detail-section-heading">About this book</h2>
-              <div className={`detail-description ${expandedDescription ? 'is-expanded' : 'is-collapsed'}`}>
+              <div className="detail-description">
                 {paragraphs.length ? paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>) : null}
 
                 {checklist.length ? (
@@ -415,12 +383,6 @@ function BookDetail() {
                   </div>
                 ) : null}
               </div>
-
-              {hasToggle ? (
-                <button type="button" onClick={() => setExpandedDescription((current) => !current)} className="detail-read-toggle">
-                  {expandedDescription ? 'Show less' : 'Read more'}
-                </button>
-              ) : null}
             </div>
           </div>
         </article>
@@ -441,7 +403,6 @@ function BookDetail() {
                   <div className="detail-related-body">
                     <span className="detail-related-chip">{relatedBook?.category ?? 'Book'}</span>
                     <h3>{relatedBook?.shortTitle ?? relatedBook?.title ?? 'Recommended book'}</h3>
-                    <p>{relatedBook?.author ?? 'Little Fox'}</p>
                     <a
                       href={relatedBook?.affiliateUrl || '#'}
                       target="_blank"

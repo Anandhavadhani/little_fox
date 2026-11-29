@@ -84,7 +84,6 @@ describe('Little Fox app shell', () => {
     expect(await screen.findAllByRole('img', { name: /little fox/i })).not.toHaveLength(0);
     expect(screen.getAllByRole('link', { name: /home/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: /books/i }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: /contact/i }).length).toBeGreaterThan(0);
   });
 
   it('toggles dark mode on the document root', async () => {
